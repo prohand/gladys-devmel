@@ -12,7 +12,7 @@
 # Node 22, the oldest one `engines` accepts.
 #
 # Pull requests also build the image (amd64, not pushed): a Dockerfile change,
-# such as the pinned AirSend Web Service checksum, would otherwise only fail at
+# such as the pinned AirSend Web Service binary, would otherwise only fail at
 # release time.
 # -----------------------------------------------------------------------------
 name: CI

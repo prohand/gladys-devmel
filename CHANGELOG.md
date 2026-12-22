@@ -6,6 +6,14 @@ All notable changes to this integration are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The bundled AirSend Web Service is unchanged, but the image no longer downloads it from devmel.com, where the file was replaced by a build that starts differently.
+
+### Security
+
+- Update `ws`, used by the Gladys SDK (memory exhaustion).
+
 ## [3.3.1] - 2026-11-17
 
 - Maintenance release, no functional change.
