@@ -53,8 +53,8 @@ One transport, declared in the manifest: **local** — the
 The image **ships that service** and runs it in the integration's own
 container, on `http://127.0.0.1:33863`: a fresh install needs the connection
 string of the box and nothing else. `src/devmel/service.js` starts it, watches
-it and restarts it; the binary comes from Devmel at build time (see the
-`Dockerfile`), daemonizes, and leaves its pid in `AirSendWebService.lock` in
+it and restarts it; the binary is Devmel's, taken from our own 3.3.1 image (see
+the `Dockerfile`), daemonizes, and leaves its pid in `AirSendWebService.lock` in
 `/data`. Filling in the service URL by hand still wins, for anyone who already
 runs it elsewhere.
 

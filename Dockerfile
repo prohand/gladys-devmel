@@ -23,41 +23,30 @@ RUN apk add --no-cache dumb-init libstdc++
 # serve the local channel on 127.0.0.1:33863 with nothing to install next to
 # Gladys (see src/devmel/service.js, which runs and supervises it).
 #
-# Only the binary for the image's architecture is kept. The build FAILS if the
-# tarball does not carry it: better a red build than an image whose local
-# channel silently cannot work.
+# It is taken from our own 3.3.1 image, pinned by digest, and no longer from
+# https://devmel.com/dl/AirSendWebService.tgz: Devmel replaced that file in
+# December 2026, under the same name, with a build started differently (a
+# `--foreground` option, no more daemon messages), while service.js relies on
+# the launcher forking and exiting. The new file is genuine (GPG key of
+# apps@devmel.com, 1037C4CDEBE3F8D90797B6EEA4E0B5C4E04577D8, which also signed
+# this one): moving to it is deliberate, with service.js tested against it.
 #
-# The tarball is a third-party binary that runs inside the integration: it is
-# fetched over HTTPS and pinned by its SHA-256, so the build also FAILS when
-# Devmel publishes a new one (or anything else answers at that URL). Upgrading
-# it is deliberate: download it, check it, and update both ARGs together.
+# Do not delete the 3.3.1 image from ghcr.io: the build would fail.
+#
+# The image carries the binary of its own architecture only. The build FAILS if
+# it is missing or is not the expected one: better a red build than an image
+# whose local channel silently cannot work.
 # -----------------------------------------------------------------------------
 ARG TARGETARCH
-ARG AIRSEND_SERVICE_URL="https://devmel.com/dl/AirSendWebService.tgz"
-ARG AIRSEND_SERVICE_SHA256="ca8544c4c0320a64b8491b5af8e81608022f41f8fee4fda68047dad920cffaf8"
+COPY --from=ghcr.io/prohand/gladys-devmel:3.3.1@sha256:265206d9965bb7ac88212207325a52dd21ff04cb3a46107aea49136d113fe867 /opt/airsend /opt/airsend
 RUN set -eux; \
-    mkdir -p /opt/airsend; \
-    wget -q -O /tmp/airsend.tgz "$AIRSEND_SERVICE_URL"; \
-    echo "$AIRSEND_SERVICE_SHA256  /tmp/airsend.tgz" | sha256sum -c -; \
-    tar -xzf /tmp/airsend.tgz -C /opt/airsend; \
-    rm /tmp/airsend.tgz; \
     case "$TARGETARCH" in \
-      amd64) keep="x86_64" ;; \
-      arm64) keep="arm64" ;; \
-      arm)   keep="arm armhf" ;; \
-      386)   keep="x86" ;; \
-      *)     keep="$TARGETARCH" ;; \
+      amd64) arch="x86_64"; sha256="89460cf451d62a42427122d7b200433c356d4d66750dfc5aeeac70934e65a2ee" ;; \
+      arm64) arch="arm64"; sha256="c775335aca35a24df187d0f1864cc517e6a026d0918d7b2c944fea4f816940d5" ;; \
+      *)     echo "No AirSendWebService binary for $TARGETARCH"; exit 1 ;; \
     esac; \
-    found=""; \
-    for arch in $keep; do \
-      if [ -f "/opt/airsend/bin/unix/$arch/AirSendWebService" ]; then found="$found $arch"; fi; \
-    done; \
-    [ -n "$found" ] || { echo "No AirSendWebService binary for $TARGETARCH"; exit 1; }; \
-    for dir in /opt/airsend/bin/unix/*; do \
-      case " $found " in *" $(basename "$dir") "*) ;; *) rm -rf "$dir" ;; esac; \
-    done; \
-    chmod -R a+rX /opt/airsend; \
-    find /opt/airsend/bin -type f -exec chmod a+rx {} +
+    echo "$sha256  /opt/airsend/bin/unix/$arch/AirSendWebService" | sha256sum -c -; \
+    test -x "/opt/airsend/bin/unix/$arch/AirSendWebService"
 
 WORKDIR /app
 

@@ -26,3 +26,5 @@ updates:
     ignore:
       - dependency-name: node
         update-types: ['version-update:semver-major']
+      # Our own image, only the source of the AirSend binary: see the Dockerfile.
+      - dependency-name: prohand/gladys-devmel

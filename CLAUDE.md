@@ -55,8 +55,8 @@ src/capabilities/       Gladys 5.1 scenes and widget
 
 ### Invariants worth knowing
 
-- **The image ships the AirSend Web Service** (downloaded from Devmel at build time, see the
-  Dockerfile) and runs it in the container on `http://127.0.0.1:33863`. Its lock/pid file lives in
+- **The image ships the AirSend Web Service** (Devmel's binary, taken from our own 3.3.1
+  image pinned by digest, see the Dockerfile) and runs it in the container on `http://127.0.0.1:33863`. Its lock/pid file lives in
   `/data`, the only writable path. A service URL typed by hand wins.
 - **The radio carries orders, never positions.** A shutter given `travel_up` / `travel_down` has
   its position computed (`travel.js`) from Gladys orders and from orders heard on the air, and
